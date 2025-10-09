@@ -28,7 +28,7 @@ impl SigningDriver for CosignDriver {
             let c = cmd!(
                 cd path;
                 env {
-                    COSIGN_PASSWORD: "",
+                    COSIGN_PASSWORD:? "",
                     COSIGN_YES: "true",
                 };
                 "cosign",
@@ -54,7 +54,7 @@ impl SigningDriver for CosignDriver {
         let output = {
             let c = cmd!(
                 env {
-                    COSIGN_PASSWORD: "",
+                    COSIGN_PASSWORD:? "",
                     COSIGN_YES: "true"
                 };
                 "cosign",
@@ -130,7 +130,7 @@ impl SigningDriver for CosignDriver {
         let status = {
             let c = cmd!(
                 env {
-                    COSIGN_PASSWORD: "",
+                    COSIGN_PASSWORD:? "",
                     COSIGN_YES: "true",
                 };
                 "cosign",
