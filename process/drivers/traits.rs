@@ -324,18 +324,18 @@ pub trait RechunkDriver: RunDriver + BuildDriver + ContainerMountDriver {
         Self::create_ostree_commit(mount, ostree_cache_id, container, raw_image, opts)?;
 
         let temp_dir = if let Some(dir) = opts.tempdir {
-            tempfile::TempDir::new_in(dir).into_diagnostic()?
+            tempfile::TempDir::new_in(dir).into_diagnostic()?.keep()
         } else {
-            tempfile::TempDir::new().into_diagnostic()?
+            tempfile::TempDir::new().into_diagnostic()?.keep()
         };
-        let temp_dir_str = &*temp_dir.path().to_string_lossy();
+        let temp_dir_str = &*temp_dir.to_string_lossy();
 
         Self::rechunk_image(ostree_cache_id, temp_dir_str, current_dir, opts)?;
 
         let mut image_list = Vec::with_capacity(opts.tags.len());
 
         if opts.push {
-            let oci_dir = &super::types::OciDir::try_from(temp_dir.path().join(ostree_cache_id))?;
+            let oci_dir = &super::types::OciDir::try_from(temp_dir.join(ostree_cache_id))?;
 
             for tag in opts.tags {
                 let tagged_image = Reference::with_tag(
