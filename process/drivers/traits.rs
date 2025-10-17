@@ -330,7 +330,13 @@ pub trait RechunkDriver: RunDriver + BuildDriver + ContainerMountDriver {
         };
         let temp_dir_str = &*temp_dir.to_string_lossy();
 
-        Self::rechunk_image(ostree_cache_id, temp_dir_str, current_dir, opts)?;
+        Self::rechunk_image(
+            ostree_cache_id,
+            temp_dir_str,
+            current_dir,
+            full_image.whole().as_str(),
+            opts,
+        )?;
 
         let mut image_list = Vec::with_capacity(opts.tags.len());
 
@@ -476,6 +482,7 @@ pub trait RechunkDriver: RunDriver + BuildDriver + ContainerMountDriver {
         ostree_cache_id: &str,
         temp_dir_str: &str,
         current_dir: &str,
+        prev_ref: &str,
         opts: RechunkOpts<'_>,
     ) -> Result<()> {
         let out_ref = format!("oci:{ostree_cache_id}");
@@ -507,7 +514,7 @@ pub trait RechunkDriver: RunDriver + BuildDriver + ContainerMountDriver {
                 })
                 .env_vars(&crate::run_envs! {
                     "REPO" => "/var/ostree/repo",
-                    "PREV_REF" => opts.image,
+                    "PREV_REF" => prev_ref,
                     "OUT_NAME" => ostree_cache_id,
                     "CLEAR_PLAN" => if opts.clear_plan { "true" } else { "" },
                     "VERSION" => opts.version,
