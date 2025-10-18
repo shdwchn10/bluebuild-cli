@@ -55,13 +55,8 @@ impl CiDriver for GitlabDriver {
             .inspect(|v| trace!("{CI_COMMIT_REF_NAME}={v}"))?
             .replace('/', "_");
 
-        let tags = match (
-            Self::on_default_branch(),
-            opts.alt_tags.as_ref(),
-            get_env_var(CI_MERGE_REQUEST_IID).inspect(|v| trace!("{CI_MERGE_REQUEST_IID}={v}")),
-            get_env_var(CI_PIPELINE_SOURCE).inspect(|v| trace!("{CI_PIPELINE_SOURCE}={v}")),
-        ) {
-            (true, None, _, _) => {
+        let tags = match opts.alt_tags.as_ref() {
+            None => {
                 string_vec![
                     "latest",
                     &timestamp,
@@ -70,47 +65,13 @@ impl CiDriver for GitlabDriver {
                     format!("{short_sha}-{os_version}"),
                 ]
             }
-            (true, Some(alt_tags), _, _) => alt_tags
+            Some(alt_tags) => alt_tags
                 .iter()
                 .flat_map(|alt| {
                     string_vec![
                         &**alt,
                         format!("{alt}-{os_version}"),
                         format!("{timestamp}-{alt}-{os_version}"),
-                        format!("{short_sha}-{alt}-{os_version}"),
-                    ]
-                })
-                .collect(),
-            (false, None, Ok(mr_iid), Ok(pipeline_source)) if pipeline_source == MR_EVENT => {
-                vec![
-                    format!("mr-{mr_iid}-{os_version}"),
-                    format!("{short_sha}-{os_version}"),
-                ]
-            }
-            (false, None, _, _) => {
-                vec![
-                    format!("br-{ref_name}-{os_version}"),
-                    format!("{short_sha}-{os_version}"),
-                ]
-            }
-            (false, Some(alt_tags), Ok(mr_iid), Ok(pipeline_source))
-                if pipeline_source == MR_EVENT =>
-            {
-                alt_tags
-                    .iter()
-                    .flat_map(|alt| {
-                        vec![
-                            format!("mr-{mr_iid}-{alt}-{os_version}"),
-                            format!("{short_sha}-{alt}-{os_version}"),
-                        ]
-                    })
-                    .collect()
-            }
-            (false, Some(alt_tags), _, _) => alt_tags
-                .iter()
-                .flat_map(|alt| {
-                    vec![
-                        format!("br-{ref_name}-{alt}-{os_version}"),
                         format!("{short_sha}-{alt}-{os_version}"),
                     ]
                 })
